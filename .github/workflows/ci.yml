@@ -80,7 +80,7 @@ jobs:
       - name: Run integration tests
         run: python -m pytest tests/test_integration.py -v
 
-    staging:
+  staging:
     needs: [build, unit-tests, integration-tests]
     runs-on: ubuntu-latest
     environment: staging
