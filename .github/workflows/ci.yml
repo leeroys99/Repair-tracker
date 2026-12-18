@@ -80,8 +80,35 @@ jobs:
       - name: Run integration tests
         run: python -m pytest tests/test_integration.py -v
 
-  deploy:
+    staging:
     needs: [build, unit-tests, integration-tests]
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Start staging environment
+        run: docker compose up --build -d
+
+      - name: Verify staging application
+        run: |
+          curl --fail --retry 15 --retry-delay 3 --retry-connrefused http://localhost:5000/
+
+      - name: Check running containers
+        run: docker compose ps
+
+      - name: Show container logs
+        if: always()
+        run: docker compose logs
+
+      - name: Stop staging environment
+        if: always()
+        run: docker compose down
+
+  deploy:
+    needs: [staging]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
